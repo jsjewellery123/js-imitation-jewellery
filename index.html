@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JS JEWELLERY | Luxury Collection</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{
+ --bg:#0d0d0d;--panel:#171717;--gold:#d6ad62;
+ --gold2:#f3d99d;--white:#fff;--muted:#aaa;
+ --cream:#f8f5ee;--ink:#191713;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:var(--cream);color:var(--ink)}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+header{
+ background:#101010;color:white;padding:15px 5%;
+ display:flex;align-items:center;justify-content:space-between;
+ gap:15px;flex-wrap:wrap;position:sticky;top:0;z-index:20;
+ border-bottom:1px solid #40321e
+}
+.logo{font:26px Georgia,serif;color:var(--gold2);letter-spacing:2px}
+nav{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+nav a{color:white;text-decoration:none;font-size:14px}
+nav a:hover{color:var(--gold)}
+.btn{
+ border:0;border-radius:5px;padding:12px 17px;
+ background:var(--gold);color:#17130c;font-weight:bold
+}
+.btn:hover{background:var(--gold2)}
+.btn-dark{background:#222;color:white}
+.btn-line{background:transparent;color:var(--gold);border:1px solid var(--gold)}
+.hero{
+ min-height:440px;display:flex;align-items:center;
+ padding:65px 8%;color:white;
+ background:linear-gradient(90deg,#080808ed,#08080866),
+ url('https://images.unsplash.com/photo-1611652022419-a9419f74343d?w=1600') center/cover;
+}
+.hero-content{max-width:600px}
+.eyebrow{color:var(--gold2);letter-spacing:4px;font-size:12px}
+.hero h1{font:clamp(40px,7vw,72px) Georgia,serif;margin:15px 0}
+.hero p{line-height:1.8;color:#eee;max-width:480px}
+.section{padding:55px 6%}
+.section-title{text-align:center;font:34px Georgia,serif;margin:0 0 10px}
+.section-sub{text-align:center;color:#777;margin-bottom:30px}
+.toolbar{display:flex;gap:10px;max-width:850px;margin:25px auto;flex-wrap:wrap}
+.toolbar input{flex:1;min-width:180px}
+input,textarea,select{
+ width:100%;padding:12px;border:1px solid #ddd;
+ border-radius:6px;background:white;color:#222
+}
+.products{
+ display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));
+ gap:22px
+}
+.product{
+ background:white;border-radius:10px;overflow:hidden;
+ box-shadow:0 5px 22px #00000010;transition:.2s
+}
+.product:hover{transform:translateY(-4px);box-shadow:0 10px 25px #0002}
+.product img{width:100%;height:235px;object-fit:cover;background:#eee}
+.product-body{padding:15px}
+.product-body h3{margin:5px 0 10px;font:21px Georgia,serif}
+.price{color:#a87927;font-weight:bold;font-size:19px}
+.muted{color:#777;font-size:13px}
+.product-actions{display:flex;gap:8px;margin-top:14px}
+.product-actions button{flex:1;padding:10px 5px;font-size:12px}
+.categories{display:flex;gap:9px;justify-content:center;flex-wrap:wrap}
+.empty{text-align:center;padding:40px;color:#777;grid-column:1/-1}
+.feature-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:18px}
+.feature{background:#fff;padding:25px;border-radius:9px;text-align:center}
+.feature strong{display:block;font:22px Georgia;color:#a87927;margin-bottom:8px}
+footer{background:#101010;color:#ddd;padding:40px 6%;text-align:center}
+footer .logo{margin-bottom:12px}
+.overlay{
+ display:none;position:fixed;inset:0;background:#0009;
+ z-index:50;align-items:center;justify-content:center;padding:15px
+}
+.dialog{
+ background:white;width:min(540px,100%);max-height:90vh;overflow:auto;
+ border-radius:12px;padding:22px
+}
+.dialog img{width:100%;max-height:300px;object-fit:contain;background:#f5f2eb}
+.dialog-head{display:flex;justify-content:space-between;align-items:center}
+.close{border:0;background:#eee;border-radius:50%;width:35px;height:35px}
+#cartPanel{
+ display:none;position:fixed;right:0;top:0;height:100vh;
+ width:min(420px,100%);background:white;z-index:60;
+ padding:22px;overflow:auto;box-shadow:0 0 30px #0004
+}
+.cart-row{padding:14px 0;border-bottom:1px solid #eee}
+.cart-row button{padding:7px 10px}
+.admin-wrap{background:#171717;color:white;padding:35px 6%}
+.admin-wrap h2{font:30px Georgia;color:var(--gold2)}
+.admin-card{background:#222;padding:22px;border-radius:10px;margin:18px 0}
+.admin-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:13px}
+.admin-wrap input,.admin-wrap textarea,.admin-wrap select{margin:5px 0 12px}
+.admin-wrap label{font-size:13px;color:#ddd}
+.admin-list-item{
+ display:flex;align-items:center;justify-content:space-between;
+ gap:12px;padding:12px 0;border-bottom:1px solid #444;flex-wrap:wrap
+}
+.admin-list-item img{width:55px;height:55px;object-fit:cover;border-radius:5px}
+#voiceBtn{
+ position:fixed;bottom:18px;left:18px;z-index:30;
+ border:1px solid var(--gold);background:#151515;color:var(--gold2);
+ padding:13px 16px;border-radius:30px
+}
+#toast{
+ position:fixed;bottom:75px;right:15px;background:#171717;color:white;
+ padding:13px 18px;border-radius:7px;display:none;z-index:100
+}
+.hidden{display:none!important}
+@media(max-width:600px){
+ header{justify-content:center}
+ nav{justify-content:center}
+ .hero{min-height:390px;padding:45px 7%}
+ .section{padding:38px 4%}
+ .products{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+ .product img{height:160px}
+ .product-body{padding:10px}
+ .product-body h3{font-size:17px}
+ .product-actions{flex-direction:column}
+ .product-actions button{width:100%}
+}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="logo">JS JEWELLERY</div>
+ <nav>
+  <a href="#home">Home</a>
+  <a href="#shop">Collection</a>
+  <a href="#about">About</a>
+  <a href="#contact">Contact</a>
+  <a href="#admin">Admin</a>
+ </nav>
+ <button class="btn" onclick="openCart()">Cart (<span id="cartCount">0</span>)</button>
+</header>
+
+<section class="hero" id="home">
+ <div class="hero-content">
+  <div class="eyebrow">TIMELESS BEAUTY • MODERN ELEGANCE</div>
+  <h1>Elegance in Every Detail.</h1>
+  <p>Discover a beautiful collection of jewellery made to celebrate your special moments. Find your favourite style at JS JEWELLERY.</p>
+  <a href="#shop"><button class="btn">Explore Collection</button></a>
+ </div>
+</section>
+
+<section class="section" id="shop">
+ <h2 class="section-title">Our Collection</h2>
+ <p class="section-sub">Discover something beautiful.</p>
+ <div class="toolbar">
+  <input id="searchBox" placeholder="Search jewellery..." oninput="renderProducts()">
+ </div>
+ <div class="categories">
+  <button class="btn btn-line" onclick="chooseCategory('All')">All</button>
+  <button class="btn btn-line" onclick="chooseCategory('Necklace')">Necklace</button>
+  <button class="btn btn-line" onclick="chooseCategory('Earrings')">Earrings</button>
+  <button class="btn btn-line" onclick="chooseCategory('Ring')">Rings</button>
+  <button class="btn btn-line" onclick="chooseCategory('Bracelet')">Bracelets</button>
+  <button class="btn btn-line" onclick="chooseCategory('Other')">Other</button>
+ </div>
+ <div class="products" id="productGrid">
+  <div class="empty">Loading collection...</div>
+ </div>
+</section>
+
+<section class="section" id="about" style="background:#eee9df">
+ <h2 class="section-title">The JS JEWELLERY Experience</h2>
+ <p class="section-sub">A little beauty for every special moment.</p>
+ <div class="feature-grid">
+  <div class="feature"><strong>Beautiful</strong><span>Carefully presented collection</span></div>
+  <div class="feature"><strong>Personal</strong><span>Find a style that feels like you</span></div>
+  <div class="feature"><strong>Simple</strong><span>Easy shopping and enquiries</span></div>
+ </div>
+</section>
+
+<section class="section" id="contact">
+ <h2 class="section-title">Contact Us</h2>
+ <p class="section-sub">Have a question about a product?</p>
+ <center><button class="btn" onclick="contactWhatsApp()">Chat on WhatsApp</button></center>
+</section>
+
+<section class="admin-wrap" id="admin">
+ <h2>Admin Dashboard</h2>
+ <p class="muted">Manage your JS JEWELLERY product collection.</p>
+
+ <div class="admin-card" id="loginBox">
+  <h3>Admin Login</h3>
+  <label>Email</label>
+  <input id="adminEmail" type="email" placeholder="Admin email">
+  <label>Password</label>
+  <input id="adminPassword" type="password" placeholder="Password">
+  <button class="btn" onclick="adminLogin()">Login</button>
+  <p id="loginMessage" class="muted"></p>
+ </div>
+
+ <div id="adminPanel" class="hidden">
+  <div class="admin-card">
+   <div class="dialog-head">
+    <h3>Product Management</h3>
+    <button class="btn btn-dark" onclick="adminLogout()">Logout</button>
+   </div>
+   <p class="muted">Products saved here will be visible to all website visitors.</p>
+   <form id="productForm" onsubmit="saveProduct(event)">
+    <input type="hidden" id="editId">
+    <div class="admin-grid">
+     <div>
+      <label>Product Name *</label>
+      <input id="pName" required placeholder="Example: Golden Necklace">
+     </div>
+     <div>
+      <label>Price (₹) *</label>
+      <input id="pPrice" required type="number" min="0" step="0.01" placeholder="999">
+     </div>
+     <div>
+      <label>Category</label>
+      <select id="pCategory">
+       <option>Necklace</option><option>Earrings</option>
+       <option>Ring</option><option>Bracelet</option><option>Other</option>
+      </select>
+     </div>
+     <div>
+      <label>Product Image URL</label>
+      <input id="pImage" type="url" placeholder="https://...">
+     </div>
+    </div>
+    <label>Description</label>
+    <textarea id="pDescription" rows="3" placeholder="Product details..."></textarea>
+    <button class="btn" id="saveButton" type="submit">Save Product</button>
+    <button class="btn btn-dark" type="button" onclick="resetProductForm()">Clear Form</button>
+   </form>
+  </div>
+
+  <div class="admin-card">
+   <h3>All Products</h3>
+   <div id="adminProducts">Loading...</div>
+  </div>
+ </div>
+</section>
+
+<footer>
+ <div class="logo">JS JEWELLERY</div>
+ <p>Timeless Beauty. Everyday Elegance.</p>
+ <p>© 2026 JS JEWELLERY</p>
+</footer>
+
+<button id="voiceBtn" onclick="toggleVoice()">🔊 Hindi Guide</button>
+<div id="toast"></div>
+
+<div id="cartPanel">
+ <div class="dialog-head">
+  <h2>Your Cart</h2><button class="close" onclick="closeCart()">✕</button>
+ </div>
+ <div id="cartItems"></div>
+ <h3 id="cartTotal">Total: ₹0</h3>
+ <button class="btn" style="width:100%" onclick="checkout()">Continue on WhatsApp</button>
+</div>
+
+<div class="overlay" id="productModal" onclick="if(event.target===this)closeProduct()">
+ <div class="dialog" id="productDetails"></div>
+</div>
+
+<script>
+// --------------------------------------------------
+// SUPABASE CONFIGURATION
+// --------------------------------------------------
+const SUPABASE_URL = "https://wcgapibtjzgsuqgjktwn.supabase.co";
+const SUPABASE_KEY = "sb_publishable__BTemOJRGUZh4varajhzfw_cQuUiUBp";
+const WHATSAPP_NUMBER = "917568387383";
+
+const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+let products = [];
+let cart = [];
+let category = "All";
+let adminUser = null;
+let voiceActive = false;
+
+const $ = id => document.getElementById(id);
+
+function escapeHTML(value){
+ return String(value ?? "").replace(/[&<>"']/g,c=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
+}
+function price(value){
+ return "₹"+Number(value || 0).toLocaleString("en-IN");
+}
+function toast(message){
+ $("toast").textContent=message;
+ $("toast").style.display="block";
+ setTimeout(()=>{$("toast").style.display="none"},3000);
+}
+function imageURL(value){
+ return value || "https://placehold.co/500x400/f2eadb/99702e?text=JS+JEWELLERY";
+}
+
+// --------------------------------------------------
+// LOAD PRODUCTS FOR ALL CUSTOMERS
+// --------------------------------------------------
+async function loadProducts(){
+ $("productGrid").innerHTML='<div class="empty">Loading products...</div>';
+
+ const {data,error}=await db
+  .from("products")
+  .select("*")
+  .order("created_at",{ascending:false});
+
+ if(error){
+  console.error(error);
+  $("productGrid").innerHTML='<div class="empty">Products load नहीं हुए। कृपया connection और permissions check करें।</div>';
+  return;
+ }
+
+ products=data || [];
+ renderProducts();
+
+ if(adminUser)renderAdminProducts();
+}
+
+function chooseCategory(value){
+ category=value;
+ renderProducts();
+}
+
+function renderProducts(){
+ const search=$("searchBox").value.trim().toLowerCase();
+
+ const list=products.filter(p=>{
+  const name=String(p.name || "").toLowerCase();
+  const cat=String(p.category || "").toLowerCase();
+  const description=String(p.description || "").toLowerCase();
+
+  return (category==="All" || cat===category.toLowerCase())
+   && (name.includes(search)||description.includes(search));
+ });
+
+ if(!list.length){
+  $("productGrid").innerHTML='<div class="empty">इस category में अभी कोई Product उपलब्ध नहीं है।</div>';
+  return;
+ }
+
+ $("productGrid").innerHTML=list.map(p=>`
+  <article class="product">
+   <img src="${escapeHTML(imageURL(p.image_url))}"
+    onerror="this.onerror=null;this.src='https://placehold.co/500x400/f2eadb/99702e?text=JS+JEWELLERY'"
+    alt="${escapeHTML(p.name)}">
+   <div class="product-body">
+    <div class="muted">${escapeHTML(p.category || "Jewellery")}</div>
+    <h3>${escapeHTML(p.name)}</h3>
+    <div class="price">${price(p.price)}</div>
+    <div class="product-actions">
+     <button class="btn btn-line" onclick="showProduct(${Number(p.id)})">Details</button>
+     <button class="btn" onclick="addToCart(${Number(p.id)})">Add to Cart</button>
+    </div>
+   </div>
+  </article>
+ `).join("");
+}
+
+// --------------------------------------------------
+// PRODUCT DETAILS
+// --------------------------------------------------
+function showProduct(id){
+ const p=products.find(x=>Number(x.id)===Number(id));
+ if(!p)return;
+
+ $("productDetails").innerHTML=`
+  <div class="dialog-head">
+   <span class="muted">${escapeHTML(p.category || "Jewellery")}</span>
+   <button class="close" onclick="closeProduct()">✕</button>
+  </div>
+  <img src="${escapeHTML(imageURL(p.image_url))}"
+   onerror="this.onerror=null;this.src='https://placehold.co/500x400/f2eadb/99702e?text=JS+JEWELLERY'">
+  <h2>${escapeHTML(p.name)}</h2>
+  <div class="price">${price(p.price)}</div>
+  <p style="line-height:1.7">${escapeHTML(p.description || "Discover this beautiful piece from JS JEWELLERY.")}</p>
+  <button class="btn" onclick="addToCart(${Number(p.id)});closeProduct()">Add to Cart</button>
+ `;
+ $("productModal").style.display="flex";
+}
+function closeProduct(){
+ $("productModal").style.display="none";
+}
+
+// --------------------------------------------------
+// SHOPPING CART
+// --------------------------------------------------
+function addToCart(id){
+ const p=products.find(x=>Number(x.id)===Number(id));
+ if(!p)return;
+
+ const existing=cart.find(x=>Number(x.id)===Number(id));
+ if(existing)existing.qty++;
+ else cart.push({...p,qty:1});
+
+ updateCart();
+ toast("Product cart में जोड़ दिया गया!");
+}
+function removeFromCart(id){
+ cart=cart.filter(x=>Number(x.id)!==Number(id));
+ updateCart();
+}
+function updateCart(){
+ $("cartCount").textContent=cart.reduce((sum,p)=>sum+p.qty,0);
+
+ $("cartItems").innerHTML=cart.length?cart.map(p=>`
+  <div class="cart-row">
+   <b>${escapeHTML(p.name)}</b>
+   <p>${price(p.price)} × ${p.qty}</p>
+   <button class="btn btn-line" onclick="removeFromCart(${Number(p.id)})">Remove</button>
+  </div>
+ `).join(""):"<p>Your cart is empty.</p>";
+
+ const total=cart.reduce((sum,p)=>sum+Number(p.price)*p.qty,0);
+ $("cartTotal").textContent="Total: "+price(total);
+}
+function openCart(){$("cartPanel").style.display="block"}
+function closeCart(){$("cartPanel").style.display="none"}
+
+function checkout(){
+ if(!cart.length){toast("पहले Cart में Product जोड़ें।");return;}
+
+ const total=cart.reduce((s,p)=>s+Number(p.price)*p.qty,0);
+ const lines=cart.map(p=>
+  `${p.name} x ${p.qty} = ${price(p.price*p.qty)}`
+ ).join("\n");
+
+ const message=`Hello JS JEWELLERY!\nI want to order:\n${lines}\nTotal: ${price(total)}\nPlease contact me for order confirmation.`;
+
+ window.open(
+  "https://wa.me/"+WHATSAPP_NUMBER+"?text="+encodeURIComponent(message),
+  "_blank"
+ );
+}
+function contactWhatsApp(){
+ window.open(
+  "https://wa.me/"+WHATSAPP_NUMBER+"?text="+encodeURIComponent("Hello JS JEWELLERY! I have an enquiry."),
+  "_blank"
+ );
+}
+
+// --------------------------------------------------
+// ADMIN AUTHENTICATION
+// Uses existing Supabase Auth + is_store_admin()
+// --------------------------------------------------
+async function checkAdmin(){
+ const {data:{session}}=await db.auth.getSession();
+
+ if(!session){
+  adminUser=null;
+  showAdminState(false);
+  return;
+ }
+
+ const {data,error}=await db.rpc("is_store_admin");
+
+ if(error || data!==true){
+  adminUser=null;
+  showAdminState(false);
+  return;
+ }
+
+ adminUser=session.user;
+ showAdminState(true);
+ renderAdminProducts();
+}
+
+function showAdminState(isAdmin){
+ $("loginBox").classList.toggle("hidden",isAdmin);
+ $("adminPanel").classList.toggle("hidden",!isAdmin);
+}
+
+async function adminLogin(){
+ const email=$("adminEmail").value.trim();
+ const password=$("adminPassword").value;
+
+ if(!email||!password){
+  $("loginMessage").textContent="Email और password भरें।";
+  return;
+ }
+
+ $("loginMessage").textContent="Logging in...";
+
+ const {error}=await db.auth.signInWithPassword({email,password});
+
+ if(error){
+  $("loginMessage").textContent=error.message;
+  return;
+ }
+
+ await checkAdmin();
+
+ if(!adminUser){
+  await db.auth.signOut();
+  $("loginMessage").textContent="यह account Store Admin नहीं है।";
+  return;
+ }
+
+ $("loginMessage").textContent="";
+ toast("Admin login successful!");
+}
+
+async function adminLogout(){
+ await db.auth.signOut();
+ adminUser=null;
+ showAdminState(false);
+ toast("Logged out");
+}
+
+// --------------------------------------------------
+// ADMIN ADD / EDIT PRODUCTS
+// --------------------------------------------------
+async function saveProduct(event){
+ event.preventDefault();
+
+ if(!adminUser){
+  toast("पहले Admin Login करें।");
+  return;
+ }
+
+ const id=$("editId").value;
+ const name=$("pName").value.trim();
+ const priceValue=Number($("pPrice").value);
+ const categoryValue=$("pCategory").value;
+ const image_url=$("pImage").value.trim() || null;
+ const description=$("pDescription").value.trim();
+
+ if(!name || !Number.isFinite(priceValue) || priceValue<0){
+  toast("Product name और सही price भरें।");
+  return;
+ }
+
+ const record={
+  name,
+  price:priceValue,
+  category:categoryValue,
+  image_url,
+  description
+ };
+
+ $("saveButton").disabled=true;
+ $("saveButton").textContent="Saving...";
+
+ let result;
+
+ if(id){
+  result=await db.from("products").update(record).eq("id",Number(id));
+ }else{
+  result=await db.from("products").insert([record]);
+ }
+
+ $("saveButton").disabled=false;
+ $("saveButton").textContent="Save Product";
+
+ if(result.error){
+  console.error(result.error);
+  toast("Save error: "+result.error.message);
+  return;
+ }
+
+ resetProductForm();
+ await loadProducts();
+ toast(id?"Product updated!":"Product added successfully!");
+}
+
+function editProduct(id){
+ if(!adminUser)return;
+ const p=products.find(x=>Number(x.id)===Number(id));
+ if(!p)return;
+
+ $("editId").value=p.id;
+ $("pName").value=p.name || "";
+ $("pPrice").value=p.price || "";
+ $("pCategory").value=p.category || "Other";
+ $("pImage").value=p.image_url || "";
+ $("pDescription").value=p.description || "";
+
+ $("saveButton").textContent="Update Product";
+ $("productForm").scrollIntoView({behavior:"smooth"});
+}
+
+function resetProductForm(){
+ $("productForm").reset();
+ $("editId").value="";
+ $("saveButton").textContent="Save Product";
+}
+
+async function deleteProduct(id){
+ if(!adminUser)return;
+ if(!confirm("क्या आप इस Product को हटाना चाहते हैं?"))return;
+
+ const {error}=await db.from("products").delete().eq("id",Number(id));
+
+ if(error){
+  toast("Delete error: "+error.message);
+  return;
+ }
+
+ await loadProducts();
+ toast("Product deleted.");
+}
+
+function renderAdminProducts(){
+ if(!adminUser)return;
+
+ if(!products.length){
+  $("adminProducts").innerHTML="<p>No products added yet.</p>";
+  return;
+ }
+
+ $("adminProducts").innerHTML=products.map(p=>`
+  <div class="admin-list-item">
+   <div style="display:flex;align-items:ce
